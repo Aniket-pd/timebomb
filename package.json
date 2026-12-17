@@ -12,7 +12,9 @@
     "verify": "node scripts/verify.mjs",
     "speed": "node scripts/speed.mjs",
     "check": "node scripts/check.mjs",
-    "night": "node scripts/night.mjs"
+    "night": "node scripts/night.mjs",
+    "audit": "node scripts/audit.mjs",
+    "gate": "node scripts/gate.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

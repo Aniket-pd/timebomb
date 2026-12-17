@@ -76,6 +76,12 @@ The night driver tests four new input seeds per Omega batch. It varies combining
 
 Open `latest.html` for the last complete batch. `latest.json` has cumulative counts. `night.jsonl` tracks session starts, durations, evidence digests and proposal outcomes. Every batch has an independent `audit.jsonl` and per-trial evidence. Repeating the command resumes the same directory. An interrupted run must be identified as such. [How to reproduce crash recovery](docs/recovery.md).
 
+Use `npm run audit -- runs/overnight` to cross-check completed receipts, digests and unique IDs against Omega logs. The checker separates sessions and conservatively splits gaps over one minute between batches. It cannot certify that no human interacted with the computer.
+
+## Verify the Cloud gate
+
+Run `npm run gate` from a checkout of public main. Set `SONAR_PROJECT_KEY` if your Cloud key differs from `Aniket-pd_timebomb`. The Omega task looks up the latest main analysis and queries the gate by analysis ID only if the Git revision exactly matches HEAD. An older green build, missing credentials, absent revision or unavailable service gives a nonzero exit. Look under `runs/gates/` for the receipt. No automatic merge is performed.
+
 ## Build and quality
 
 Created for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Tirion was the primary coding agent. It authored the initial modules and tests, generated revisions and applied SonarQube fixes. Codex coordinated the builds and independent reviews, edited integration code, improved performance, wrote tests and verified results. Gemini models powered Tirion sessions. The local SonarQube Community Build scan covers `src/` and `test/`. The competition requires a separate SonarQube Cloud check on main.

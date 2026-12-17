@@ -76,6 +76,7 @@ function run(t, opts = {}) {
       demo(args.at(-1),opts);
     } else {
       assert.equal(cmd,'scripts/verify.mjs');
+      if (opts.failReplay) return {status:1};
       replay(args.at(-1),opts);
     }
     return {status:0};
@@ -113,4 +114,12 @@ test('reject a different assertion, broken replay, or claimed merge',async t=>{
   await assert.rejects(run(t,{after:rows=>{rows[0].actual='different';rows[0].expected='different';}}),/Changed assertions/);
   await assert.rejects(run(t,{after:rows=>{rows[0].ok=false;rows[0].actual='lost';}}));
   await assert.rejects(run(t,{comparison:{autoMerged:true}}));
+});
+
+test('an allowed but ineffective proposal reaches replay and fails there', async t => {
+  const patch = {editor:'dual',profile:'reset'};
+  await assert.rejects(run(t, {failReplay:true, tamper:dir=>{
+    save(dir,'proposal.json',{patch,accepted:true,decision:'TEST',failures:6});
+    save(dir,'reports/investigator-unit.json',{role:'investigator',session:'unit-a',text:JSON.stringify(patch)});
+  }}), /Candidate replay failed/);
 });

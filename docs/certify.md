@@ -14,3 +14,9 @@ Look for these files in the printed directory.
 A zero exit requires a matching clean revision, two passing gate observations, consistent Omega evidence, distinct Tirion sessions, a positive judge decision, unchanged assertions and zero remaining failures. A missing gate, stale revision, provider interruption or rejected candidate stops the check. Earlier evidence can remain after failure. The presence of a receipt alone does not certify a run.
 
 This checks the bundled fixture policy only. The Cloud gate applies to the checked-out commit. The policy runs in memory and does not create a new code revision. No merge or deployment occurs. This short check does not count as the six-hour unattended run.
+
+## A candidate that failed
+
+In [this replay](evidence/rejected.json), the investigator proposed dual editor support and resetting omitted preferences. The judge allowed a test. On revision `9c83be7`, certification stopped on the expected-policy check. We independently ran the verifier on that exact proposal. Editor failures disappeared, but two profile failures remained. No change was merged from the proposal.
+
+Certification now accepts either allowlisted behavior for each field into verification. It checks that the investigator, judge and proposal agree and that the proposal stays unchanged. Chrome tests every original assertion. A remaining failure returns a nonzero status. The prompt also states the requirement to preserve a newsletter opt-out on name-only edits.

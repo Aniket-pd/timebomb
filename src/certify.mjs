@@ -5,9 +5,9 @@ import { join } from 'node:path';
 import { verifyRoles, verifyRun } from '../scripts/morning.mjs';
 import { makePlan } from './plan.mjs';
 import { runFile, readRunDirectory } from './paths.mjs';
+import { validatePatch } from './advisor.mjs';
 
 const plan = makePlan();
-const policy = {editor:'dual', profile:'preserve'};
 const read = async (dir, file) => JSON.parse(await readFile(runFile(dir,file),'utf8'));
 
 function getDigest(rows) {
@@ -51,11 +51,13 @@ async function checkRun(dir, reviewed) {
 export async function inspect(dir, baseline) {
   const before = await checkRun(dir, true);
   const proposal = await read(dir,'proposal.json');
+  const policy = validatePatch(JSON.stringify(proposal.patch));
   assert.deepEqual(proposal,{accepted:true,decision:'TEST',failures:6,patch:policy});
   await verifyRoles(dir, proposal);
   assert.deepEqual(await read(dir,'agent-review.json'), {runId:before.runId,digest:before.digest});
-  if (!baseline) return before;
-  assert.deepEqual(before, baseline, 'Baseline changed during replay');
+  const approved = {...before, policy};
+  if (!baseline) return approved;
+  assert.deepEqual(approved, baseline, 'Baseline changed during replay');
   const fingerprint = createHash('sha256').update(JSON.stringify([proposal.patch,before.frozen])).digest('hex');
   const candidate = readRunDirectory(join(dir, 'candidate-' + fingerprint.slice(0,12)));
   const after = await checkRun(candidate, false);
@@ -63,6 +65,6 @@ export async function inspect(dir, baseline) {
   assert.notEqual(after.workflowRunId, before.workflowRunId);
   assert.deepEqual(after.frozen, before.frozen, 'Changed assertions');
   assert.deepEqual(await read(candidate,'comparison.json'), {
-    policy, fingerprint, cases:plan.length, before:6, after:0, autoMerged:false,
+    policy: proposal.patch, fingerprint, cases:plan.length, before:6, after:0, autoMerged:false,
   });
 }

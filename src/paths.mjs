@@ -1,6 +1,10 @@
 import path from 'node:path';
 import fs from 'node:fs';
 
+if (typeof import.meta.main !== 'boolean') {
+  throw new Error('Timebomb requires Node 24.2 or newer. Check node --version.');
+}
+
 const CHECKOUT_ROOT = path.resolve(import.meta.dirname, '..');
 const RUNS_DIR = path.join(CHECKOUT_ROOT, 'runs');
 const forbidden = new Set(['.git', 'node_modules', 'artifacts', 'runs']);

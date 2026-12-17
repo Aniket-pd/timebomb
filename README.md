@@ -8,7 +8,7 @@ Timebomb opens a real Chrome tab, edits a document, switches the server release 
 
 ## Reproduce one in under a minute
 
-Install Node 24 and Google Chrome. To use an alternate Chromium executable, set `CHROME_PATH`. The fixture demo runs locally without API keys. Node may print an experimental warning for its built-in SQLite driver.
+Install Node 24.2+ and Google Chrome. To use an alternate Chromium executable, set `CHROME_PATH`. The fixture demo runs locally without API keys. Node may print an experimental warning for its built-in SQLite driver.
 
 ```sh
 git clone https://github.com/Aniket-pd/timebomb.git

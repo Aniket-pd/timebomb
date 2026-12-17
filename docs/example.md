@@ -1,6 +1,6 @@
 # Two releases, one open tab
 
-With Node 24, Chrome and the project dependencies installed, run this from the repository root.
+With Node 24.2+, Chrome and the project dependencies installed, run this from the repository root.
 
 ```sh
 npm run example

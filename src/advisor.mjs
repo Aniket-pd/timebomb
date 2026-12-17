@@ -22,6 +22,7 @@ export async function advise({ dir, results, tirion, role, hypothesis = '' }) {
     : 'Inspect the proposed patch. Decide whether it is suitable to TEST. Respond only with the word TEST or REJECT.';
   const prompt = [
     'No tools. Local release test. Old editor sends body, new editor sends content. Dual accepts both. Old profile omits the newsletter field. Reset changes opt-in and preserve leaves the preference untouched.',
+    'Success requires two invariants. Every editor tab must retain its typed text after either upgrade or rollback. A name-only profile edit must leave the stored newsletter opt-out unchanged. Reject any proposal that breaks either invariant.',
     assignment, 'Playwright observed counts grouped by tab release and server release:',
     JSON.stringify(summarize(results)), hypothesis ? 'Proposed changes: '+hypothesis : ''
   ].join('\n');

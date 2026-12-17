@@ -1,0 +1,11 @@
+{
+  "policy": {
+    "editor": "dual",
+    "profile": "reset"
+  },
+  "fingerprint": "8a271315e8695ebd5d168508c8069a868e4bf28e0781c34dccb8e29bab57ba64",
+  "cases": 32,
+  "before": 6,
+  "after": 2,
+  "autoMerged": false
+}

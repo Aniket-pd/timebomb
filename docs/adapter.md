@@ -4,7 +4,7 @@ Use two trusted local test servers and a disposable, shared test database. Timeb
 
 ## Try the integration
 
-From the project root, with Node 24, dependencies and Chrome installed, run `node --test test/external.test.mjs`. The test starts two independent temporary HTTP servers, exercises the sample hooks in Chrome, checks both directions of a field rename and resumes the completed run. It cleans up its temporary results. No deployment or external account is required.
+From the project root, with Node 24.2+, dependencies and Chrome installed, run `node --test test/external.test.mjs`. The test starts two independent temporary HTTP servers, exercises the sample hooks in Chrome, checks both directions of a field rename and resumes the completed run. It cleans up its temporary results. No deployment or external account is required.
 
 ## Connect your app
 

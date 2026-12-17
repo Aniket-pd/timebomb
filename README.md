@@ -62,6 +62,7 @@ The review step is opt-in. Keep source data private. Custom hooks execute as tru
 |---|---|
 | `npm run shift -- --dir runs/full --seeds 4` | Vary text input and switch before navigation, mid-edit and after save. |
 | `npm run demo -- --fail-on-loss` | Return a failing status for any lost edit. The supplied demo is deliberately red. |
+| `npm run drill` | Kill a separate Chrome worker mid-run and verify no completed case repeats across the restart. |
 | `npm run bench` | Compare pooled serial and parallel execution with outcome checks. |
 | `npm run speed` | Compare fresh contexts with one worker against pooled contexts with three. Includes process startup and checks all 32 outcomes. |
 | `npm test` | Run the browser, recovery, CLI, report and adapter tests. |

@@ -126,3 +126,43 @@ test('only one process can own a live shift directory', async t => {
     await assert.rejects(shift(options), /locked/);
   }});
 });
+
+test('a killed worker between rename and audit recovers evidence exactly once', {timeout:60000}, async t=>{
+  const dir = await folder(t);
+  const target = join(dir,'cases',specs[0].id+'.json');
+  // Intercept the rename in a disposable child only, immediately after the actual disk write.
+  const script = `
+    import fs from 'node:fs/promises';
+    import {shift} from ${JSON.stringify(new URL('../src/shift.mjs',import.meta.url).href)};
+    const rename = fs.rename;
+    fs.rename = async (from,to)=>{
+      await rename(from,to);
+      if (to === process.argv[2]) process.kill(process.pid,'SIGKILL');
+    };
+    await shift({dir:process.argv[1], specs:${JSON.stringify(specs)}, concurrency:1,
+      runTrial:async (_,spec)=>({...spec,ok:false,expected:'draft',actual:'empty'})});
+  `;
+  const child=spawn(process.execPath,['--input-type=module','-e',script,dir,target],{stdio:'inherit'});
+  const [,signal]=await once(child,'exit');
+  assert.equal(signal,'SIGKILL');
+  const audit=async()=> (await readFile(join(dir,'audit.jsonl'),'utf8')).trim().split('\n').map(JSON.parse);
+  assert.equal((await read(dir,'cases/'+specs[0].id+'.json')).ok,false);
+  assert.equal((await audit()).filter(e=>e.type==='case.completed').length,0);
+  const resumedAt=Date.now();
+  await shift({dir,specs,runTrial:async(...args)=>{
+    assert.notEqual(args[1].id,specs[0].id);
+    return roundtrip(...args);
+  }});
+  await shift({dir,specs,runTrial:assert.fail});
+  const events=await audit();
+  const completed=events.filter(e=>e.type==='case.completed');
+  assert.equal(completed.length,specs.length);
+  const recovered=completed.filter(e=>e.recovered);
+  assert.equal(recovered.length,1);
+  const [entry]=recovered;
+  assert.equal(entry.caseId,specs[0].id);
+  assert.equal(entry.ok,false);
+  assert.equal('durationMs' in entry,false);
+  assert.ok(Date.parse(entry.timestamp)>=resumedAt);
+  assert.equal(entry.workflowRunId,events.find(e=>e.type==='shift.resumed').workflowRunId);
+});

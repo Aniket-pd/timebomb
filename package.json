@@ -17,7 +17,8 @@
     "gate": "node scripts/gate.mjs",
     "example": "node scripts/example.mjs",
     "morning": "node scripts/morning.mjs",
-    "certify": "node scripts/certify.mjs"
+    "certify": "node scripts/certify.mjs",
+    "drill": "node scripts/drill.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

@@ -12,7 +12,8 @@ import {
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { appendFileSync, readFileSync, existsSync } from 'node:fs';
+import { appendFileSync, readFileSync, existsSync, createReadStream } from 'node:fs';
+import { createInterface } from 'node:readline';
 import { randomUUID, createHash } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 
@@ -88,8 +89,28 @@ async function executeCase(ctx, spec) {
   }
 }
 
+// A SIGKILL can land after the case rename but before the completion log append.
+async function recoverCompletions(ctx, files) {
+  if (!ctx.previousId || !files.size) return;
+  const started = new Set(), completed = new Set();
+  const rl = createInterface({ input: createReadStream(path.join(ctx.dir, 'audit.jsonl')) });
+  for await (const line of rl) {
+    const { type, caseId, runId } = JSON.parse(line);
+    if (runId !== ctx.runId) continue;
+    if (type === 'case.started') started.add(caseId);
+    else if (type === 'case.completed') completed.add(caseId);
+  }
+  for (const spec of ctx.specs) {
+    if (!files.has(spec.id + '.json') || completed.has(spec.id)) continue;
+    if (!started.has(spec.id)) throw new Error('Orphaned case file: ' + spec.id);
+    const result = check(spec, read(caseFile(ctx, spec)));
+    ctx.log('case.completed', { caseId: spec.id, ok: result.ok, recovered: true });
+  }
+}
+
 async function investigate(ctx) {
   const complete = new Set(await fs.readdir(ctx.casesDir));
+  await recoverCompletions(ctx, complete);
   let next = 0, reused = 0, failure;
   async function worker() {
     while (!failure && next < ctx.specs.length) {

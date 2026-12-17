@@ -1,5 +1,11 @@
 # Recover an interrupted shift
 
+Run **`npm run drill`** for an automated check with Chrome. It creates a new disposable directory, starts its own worker, waits for three completions and a new in-flight case, then sends that worker SIGKILL. It repeats the same command and checks the workflow IDs, handoff, controls and 32 unique completions. This command never accepts an existing worker or run directory.
+
+When the process dies after committing a case file but before logging it, recovery validates that the case was started. It appends a new completion with `recovered: true` and the recovery timestamp. No execution duration is inferred.
+
+## Manual drill
+
 Start a small run in a new directory from the repository root with dependencies installed and Chrome available.
 
 ```sh

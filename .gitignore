@@ -1,0 +1,11 @@
+artifacts
+.env*
+runs
+node_modules
+.tirion
+coverage
+logs
+
+.scannerwork/
+*.log
+.DS_Store

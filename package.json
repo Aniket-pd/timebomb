@@ -1,0 +1,24 @@
+{
+  "name": "timebomb-nightshift",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "demo": "node src/cli.mjs demo",
+    "replay": "node src/cli.mjs replay",
+    "bench": "node src/cli.mjs bench",
+    "shift": "node src/cli.mjs run"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.5.0",
+    "@future-agi/omega-memory": "1.5.0",
+    "@future-agi/omega-sdk": "1.5.0",
+    "playwright-core": "1.66.0",
+    "zod": "4.6.7"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "license": "MIT"
+}

@@ -16,14 +16,16 @@ cd timebomb
 npm ci
 npm run demo -- --dir runs/first
 npm run replay -- editor-old-new-typed-1
+npm run replay -- editor-old-new-typed-1 --policy dual-preserve
 ```
 
-Open the printed `report.html` in any browser. Click a matrix cell for the write acknowledgement, independently read value, timeline and replay command. Each run also saves machine-readable evidence. Reusing a directory with the same plan resumes completed work. Use a fresh directory after changing code.
+Open the printed `report.html` in any browser. Click a matrix cell for the write acknowledgement, independently read value, timeline and replay command. Each run also saves machine-readable evidence. Reusing a directory with the same plan resumes completed work. Use a fresh directory under `runs/` after changing code.
 
-**Want to test your own app?** [Connect two local releases](docs/adapter.md) using the [example Playwright journey](examples/journey.mjs). Supply the edit, save, read and reset hooks. Use a disposable shared database because this check resets the state before each case. The integration test spins up two independent HTTP builds with no external account required.
+**Want to test your own app?** [Connect two local releases](docs/adapter.md) using the [example Playwright journey](examples/journey.mjs). Supply the edit, save, read and reset hooks. Use a disposable shared database because this check resets the state before each case. Try [two local HTTP builds](docs/example.md) first. The first command leaves a report of the upgrade and rollback failures. The second tests the same journeys after both servers accept either field name.
 
 ```sh
-node --test test/external.test.mjs
+npm run example
+npm run example -- --fixed
 ```
 
 ## What the demo proves
@@ -74,17 +76,17 @@ npm run night -- runs/overnight --review
 
 The night driver tests four new input seeds per Omega batch. It varies combining marks, Unicode scripts, markup, text lengths and line breaks. It stops after 6.05 active hours, 10,000 seeds or a low-space interruption. A clock target is not a guarantee of six uninterrupted hours. Keep the machine awake and verify the timestamped evidence. The optional investigator and judge run at the start and approximately every two active hours. If a model call fails, its report is marked incomplete and the independent browser sweep continues.
 
-Open `latest.html` for the last complete batch. `latest.json` has cumulative counts. `night.jsonl` tracks session starts, durations, evidence digests and proposal outcomes. Every batch has an independent `audit.jsonl` and per-trial evidence. Repeating the command resumes the same directory. An interrupted run must be identified as such. [How to reproduce crash recovery](docs/recovery.md).
+Run `npm run morning -- runs/overnight` for the [interactive morning report](docs/morning.md). It groups repeated observations by transition and shows which batch actually tested the candidate. Open `latest.html` for the last complete batch. `latest.json` has cumulative counts. `night.jsonl` tracks session starts, durations, evidence digests and proposal outcomes. Every batch has an independent `audit.jsonl` and per-trial evidence. Repeating the command resumes the same directory. An interrupted run must be identified as such. [How to reproduce crash recovery](docs/recovery.md).
 
 Use `npm run audit -- runs/overnight` to cross-check completed receipts, digests and unique IDs against Omega logs. The checker separates sessions and conservatively splits gaps over one minute between batches. It cannot certify that no human interacted with the computer.
 
 ## Verify the Cloud gate
 
-Run `npm run gate` from a checkout of public main. Set `SONAR_PROJECT_KEY` if your Cloud key differs from `Aniket-pd_timebomb`. The Omega task looks up the latest main analysis and queries the gate by analysis ID only if the Git revision exactly matches HEAD. An older green build, missing credentials, absent revision or unavailable service gives a nonzero exit. Look under `runs/gates/` for the receipt. No automatic merge is performed.
+See [Timebomb on SonarQube Cloud](https://sonarcloud.io/dashboard?id=Aniket-pd_timebomb). Run `npm run gate` from a checkout of public main. Set `SONAR_PROJECT_KEY` if your Cloud key differs from `Aniket-pd_timebomb`. The Omega task looks up the latest main analysis and queries the gate by analysis ID only if the Git revision exactly matches HEAD. An older green build, missing credentials, absent revision or unavailable service gives a nonzero exit. Each call prints a fresh directory containing the Omega journal and `receipt.json`. No automatic merge is performed.
 
 ## Build and quality
 
-Created for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Tirion was the primary coding agent. It authored the initial modules and tests, generated revisions and applied SonarQube fixes. Codex coordinated the builds and independent reviews, edited integration code, improved performance, wrote tests and verified results. Gemini models powered Tirion sessions. The local SonarQube Community Build scan covers `src/` and `test/`. The competition requires a separate SonarQube Cloud check on main.
+Created for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Tirion was the primary coding agent. It authored the initial modules and tests, generated revisions and applied SonarQube fixes. Codex coordinated the builds and independent reviews, edited integration code, improved performance, wrote tests and verified results. Gemini models powered Tirion sessions. The local SonarQube Community Build scan covers `src/` and `test/`. SonarQube Cloud automatically analyzes pushes to main. The default quality gate is unchanged.
 
 MIT licensed. Issues with a minimal failing journey are welcome.
 

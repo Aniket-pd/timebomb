@@ -1,5 +1,7 @@
 // Keep one reproducible example per observed outcome. Full traces stay in results.json.
-function summarize(results) {
+import { serializePolicy } from './policy.mjs';
+function summarize(results, baseline) {
+  const lost = new Map(baseline.filter(r => !r.ok && r.status === 200 && r.message === 'Saved').map(r => [r.id, r.expected]));
   const groups = new Map();
   let failures = 0;
   let errors = 0;
@@ -24,7 +26,8 @@ function summarize(results) {
     }
     if (!group[slot]) {
       const {id, status, message, durationMs, expected, actual, reason, steps} = row;
-      group[slot] = {id, status, message, durationMs, expected, actual, reason, steps};
+      const repaired = slot === 'pass' && lost.has(id) && lost.get(id) === expected;
+      group[slot] = {id, status, message, durationMs, expected, actual, reason, steps, repaired};
     }
   }
   return {total: results.length, failures, errors, falseSuccesses, groups: [...groups.values()]};
@@ -99,7 +102,12 @@ function init() {
     }));
     get('timeline').hidden = !r.steps?.length;
     const replay = current.kind !== 'custom' && /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(r.id);
-    set('command', replay ? 'npm run replay -- ' + r.id : r.id);
+    const suffix = results.policy ? ' --policy ' + results.policy : '';
+    const base = 'npm run replay -- ' + r.id;
+    const pair = replay && suffix && r.repaired;
+    const prefix = pair ? base + '\n' : '';
+    get('comparison-note').hidden = !pair;
+    set('command', replay ? prefix + base + suffix : r.id);
     clearTimeout(timer);
     copy.textContent = replay ? 'Copy command' : 'Copy ID';
   }
@@ -161,7 +169,7 @@ function init() {
 
   function renderMatrix(preferred) {
     const matches = groups.filter(r => r.kind === journey.value && r.cut === cut.value);
-    const priority = preferred ?? matches.find(r => r.failures) ?? matches.find(r => r.errors) ?? matches[0];
+    const priority = preferred ?? matches.find(r => r.failures) ?? matches.find(r => r.errors) ?? matches.find(r => r.pass?.repaired) ?? matches[0];
     const versions = new Set(matches.flatMap(r => [r.from, r.to]));
     const order = ['old', 'prepare', 'activate', 'new'];
     const labels = [...versions].sort((a,b) => order.indexOf(a) - order.indexOf(b));
@@ -193,9 +201,9 @@ function init() {
     renderMatrix(preferred);
   }
 
-  const first = groups.find(r => r.failures) ?? groups.find(r => r.errors) ?? groups[0];
+  const first = groups.find(r => r.failures) ?? groups.find(r => r.errors) ?? groups.find(r => r.pass?.repaired) ?? groups[0];
   options(journey, groups.map(r => r.kind), first.kind);
-  chooseJourney(first.cut);
+  chooseJourney(first.cut, first);
   journey.onchange = () => chooseJourney(cut.value);
   cut.onchange = () => renderMatrix();
   get('next').onclick = () => {
@@ -207,8 +215,9 @@ function init() {
   outcome.onchange = renderDetails;
 }
 
-export function renderReport(results) {
-  const safeData = JSON.stringify(summarize(results)).replaceAll('<', String.raw`\u003c`);
+export function renderReport(results, policy, baseline = []) {
+  const policyStr = serializePolicy(policy);
+  const safeData = JSON.stringify({ ...summarize(results, baseline), policy: policyStr }).replaceAll('<', String.raw`\u003c`);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -299,6 +308,7 @@ export function renderReport(results) {
   <div class="intro">
     <h1>The tab that stayed open.</h1>
     <p id="summary"></p>
+${policyStr ? `    <p class="label">Candidate policy · ${policyStr}</p>` : ''}
   </div>
   <div class="console" id="console" hidden>
     <div class="controls filters">
@@ -313,12 +323,14 @@ export function renderReport(results) {
           <span id="group-summary" class="label"></span>
         </div>
         <p class="hint" id="instructions">Select a pair to inspect the write and the independent read.</p>
-        <table id="matrix" aria-label="Starting release by target release" aria-describedby="instructions"></table>
+        <table id="matrix" aria-label="Starting release by target release" aria-describedby="instructions">
+          <thead><tr><th scope="col">Releases</th></tr></thead>
+        </table>
         <p class="hint" id="matrix-note"></p>
       </section>
       <section class="panel" id="details" aria-label="Trial details">
         <div class="row" aria-live="polite">
-          <h2 id="selected"></h2>
+          <h2 id="selected">Select a release pair</h2>
           <span class="label" id="duration"></span>
         </div>
         <p class="hint" id="sample"></p>
@@ -329,8 +341,9 @@ export function renderReport(results) {
           <div><dt>What survived</dt><dd id="actual"></dd></div>
         </dl>
         <p id="reason" class="hint"></p>
+        <p class="hint" id="comparison-note" hidden>Replay both versions. The first lost the edit. The second preserved it.</p>
         <div class="replay">
-          <code id="command" tabindex="0"></code>
+          <code id="command"></code>
           <button id="copy" aria-live="polite">Copy</button>
         </div>
         <details id="timeline"><summary>Trial timeline</summary><ol id="steps"></ol></details>

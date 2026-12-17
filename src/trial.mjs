@@ -95,7 +95,7 @@ export async function runTrial(browser, spec, hooks = {}) {
     if (statusText !== 'Saved') {
       throw new Error(`Expected "Saved", got "${statusText}"`);
     }
-    steps.push('Saved data');
+    steps.push('UI acknowledged Save');
 
     // Handle 'saved' cut
     if (spec.cut === 'saved') {
@@ -117,6 +117,7 @@ export async function runTrial(browser, spec, hooks = {}) {
       actual = `${nameVal}:${newsletter}`;
     }
     
+    steps.push(actual === expected ? 'Independent read matched' : 'Independent read differed');
     if (actual !== expected) {
       ok = false;
       reason = 'Mismatch in persisted state';

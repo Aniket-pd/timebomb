@@ -4,8 +4,8 @@ import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createServer} from 'node:http';
 import {once} from 'node:events';
-import {mkdtemp, readFile, rm} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
+import {readFile, rm} from 'node:fs/promises';
+import {temporaryRun} from '../src/paths.mjs';
 import {join} from 'node:path';
 import {validateTarget} from '../src/external.mjs';
 import journey from '../examples/journey.mjs';
@@ -64,7 +64,7 @@ test('two independent HTTP builds, shared data, blocked unrelated requests, resu
     else res.writeHead(404);
     res.end();
   });
-  const dir = await mkdtemp(join(tmpdir(), 'timebomb-check-'));
+  const dir = await temporaryRun('timebomb-check-');
   t.after(() => rm(dir, {recursive:true, force:true}));
   const args = ['scripts/check.mjs', '--old', await build('body'), '--new', await build('content'),
     '--journey', 'examples/journey.mjs', '--dir', dir];

@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { temporaryRun } from '../src/paths.mjs';
 import { spawnSync } from 'node:child_process';
 import { main, parseCommand } from '../src/cli.mjs';
 
 async function harness(t) {
-  const dir = await mkdtemp(join(tmpdir(), 'timebomb-cli-'));
+  const dir = await temporaryRun('cli-');
   t.after(() => rm(dir, { recursive: true, force: true }));
   const messages = [], calls = [];
   const close = t.mock.fn();
@@ -115,4 +115,39 @@ test('bench rejects divergent outcomes and closes Chrome on error', async t => {
   };
   await assert.rejects(run('bench'), /verdicts differ/);
   assert.equal(close.mock.callCount(),1);
+});
+
+test('policy is a replay-only allowlist bound to the checkpoint', () => {
+  const id = 'editor-old-new-typed-1';
+  const args = ['replay', id, '--policy', 'dual-preserve'];
+  const run = parseCommand(args);
+  assert.deepEqual(run.policy, {editor:'dual', profile:'preserve'});
+  assert.equal(run.specs[0].policy, 'dual-preserve');
+  for (const bad of ['dual-preserve-extra','', 'dual-preserve;exit','dual-false']) {
+    assert.throws(() => parseCommand(['replay', id, '--policy', bad]), /Invalid policy/);
+  }
+  assert.throws(() => parseCommand([...args, '--review']), /requires replay/);
+  assert.throws(() => parseCommand(['demo','--policy','dual-preserve']), /requires replay/);
+});
+
+test('copying a candidate replay preserves the repair and cannot reuse baseline evidence', async t => {
+  const root = await temporaryRun('replay-');
+  t.after(() => rm(root, {recursive:true, force:true}));
+  const id = 'editor-old-new-typed-1';
+  const run = (folder, ...args) => main(['replay', id, '--fail-on-loss', '--dir', join(root,folder),...args], {log(){}});
+  const policy = ['--policy','dual-preserve'];
+  assert.equal(await run('baseline'), 1);
+  await assert.rejects(run('baseline', ...policy), /manifest mismatch/);
+  assert.equal(await run('candidate', ...policy), 0);
+  const read = async folder => JSON.parse(await readFile(join(root,folder,'results.json'),'utf8'))[0];
+  const before = await read('baseline');
+  const after = await read('candidate');
+  assert.equal(after.expected, before.expected);
+  assert.deepEqual(before.steps.slice(-2), ['UI acknowledged Save','Independent read differed']);
+  assert.deepEqual(after.steps.slice(-2), ['UI acknowledged Save','Independent read matched']);
+  const browser = await (await import('../src/trial.mjs')).launchBrowser();
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.setContent(await readFile(join(root,'candidate','report.html'),'utf8'));
+  assert.equal(await page.textContent('#command'), 'npm run replay -- ' + id + ' --policy dual-preserve');
 });

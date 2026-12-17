@@ -1,3 +1,4 @@
+import { runDirectory,runFile } from '../src/paths.mjs';
 import { shift } from '../src/shift.mjs';
 import { runTrial, launchBrowser } from '../src/trial.mjs';
 import { makePlan } from '../src/plan.mjs';
@@ -9,22 +10,23 @@ import {homedir} from 'node:os';
 import {performance} from 'node:perf_hooks';
 import {DatabaseSync} from 'node:sqlite';
 
-const rootDir = process.argv[2];
-if (!rootDir) throw new Error('Root directory required');
+if (!process.argv[2]) throw new Error('Directory under runs/ required');
+const rootDir = runDirectory(process.argv[2]);
 const hours = Number(process.env.NIGHT_HOURS ?? 6.05);
 if (!(hours>0 && hours<=8)) throw new Error('Choose 0 < NIGHT_HOURS <= 8');
 const batchSize = 4;
-const auditPath = path.join(rootDir, 'night.jsonl');
+const auditPath = runFile(rootDir, 'night.jsonl');
 const review = process.argv.includes('--review');
 const tirion = process.env.TIRION_BIN || path.join(homedir(),'.local/bin/tirion');
-const control = path.join(rootDir,'latest.json');
+const control = runFile(rootDir,'latest.json');
 
 async function save(file,data){
   await fs.writeFile(file+'.tmp', data);
   await fs.rename(file+'.tmp', file);
 }
 async function batch(batchIndex,reviewBatch){
-  const batchDir=path.join(rootDir,'batch-'+batchIndex);
+  if(!Number.isInteger(batchIndex) || batchIndex < 0) throw new Error('Invalid batch number');
+  const batchDir=runDirectory(path.join(rootDir,'batch-'+batchIndex));
   const offset=batchIndex*batchSize;
   const specs=makePlan({seeds:batchSize,cuts:['typed','before','saved']});
   for(const s of specs){
@@ -45,7 +47,7 @@ async function batch(batchIndex,reviewBatch){
             throw new Error('Changed assertion');
           }
           reviewRecord.remaining=candidate.filter(r=>!r.ok).length;
-          await save(path.join(batchDir,'candidate.html'),renderReport(candidate));
+          await save(path.join(batchDir,'candidate.html'),renderReport(candidate, proposal.patch, rows));
         }
       } catch {
         reviewRecord.incomplete=true;
@@ -55,7 +57,7 @@ async function batch(batchIndex,reviewBatch){
     } : undefined;
     const results=await shift({dir:batchDir,specs,concurrency:2,runTrial,browser,agentReview});
     const summary=JSON.parse(await fs.readFile(path.join(batchDir,'verification.json'),'utf8'));
-    await save(path.join(rootDir,'latest.html'),renderReport(results));
+    await save(runFile(rootDir,'latest.html'),renderReport(results));
     if(reviewBatch) await save(path.join(batchDir,'results.json'),JSON.stringify(results));
     return {batchIndex,reviewRecord,firstSeed:offset+1,lastSeed:offset+batchSize,...summary};
   } finally { await browser.close(); }
@@ -91,5 +93,5 @@ async function run(){
   console.log('Finished',state);
 }
 await fs.mkdir(rootDir,{recursive:true});
-const lease=new DatabaseSync(path.join(rootDir,'.night-lock.sqlite'));
+const lease=new DatabaseSync(runFile(rootDir,'.night-lock.sqlite'));
 try{lease.exec('BEGIN IMMEDIATE');await run()}finally{lease.close()}

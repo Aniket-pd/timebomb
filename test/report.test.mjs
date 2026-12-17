@@ -61,3 +61,16 @@ test('inspect outcomes, change journey and replay on narrow screens', async t =>
   assert.deepEqual(errors, []);
 });
 
+
+test('verified candidate selects a repaired pair and reproduces both outcomes', async t => {
+  const browser = await chromium.launch({channel:'chrome',executablePath:process.env.CHROME_PATH});
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport:{width:360,height:800} });
+  const kept = example({id:'editor-old-old-typed-1',to:'old',ok:true,actual:'Unpublished edit'});
+  const repaired = example({ok:true,actual:'Unpublished edit'});
+  await page.setContent(renderReport([kept,repaired],{editor:'dual',profile:'preserve'},[kept,example()]));
+  const command = 'npm run replay -- ' + repaired.id;
+  assert.equal(await page.textContent('#command'), command+'\n'+command+' --policy dual-preserve');
+  assert.ok(await page.isVisible('#comparison-note'));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});

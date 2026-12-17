@@ -1,12 +1,20 @@
 // Read completed receipts without opening any worker state for writing.
 import {readFile} from 'node:fs/promises';
-import {join} from 'node:path';
+import {readRunDirectory,runFile} from '../src/paths.mjs';
 import {strict as assert} from 'node:assert';
 
-const root=process.argv[2];
-if (!root) throw new Error('Pass a night run directory');
-const load=async file=>readFile(join(root,file),'utf8');
-const receipts=(await load('night.jsonl')).trimEnd().split('\n').map(line=>JSON.parse(line));
+if (!process.argv[2]) throw new Error('Pass a night run directory');
+const root=readRunDirectory(process.argv[2]);
+const load=async file=>readFile(runFile(root,file),'utf8');
+function utc(raw) {
+  const instant=new Date(raw);
+  if (!Number.isFinite(instant.getTime()) || instant.toISOString()!==raw) {
+    throw new Error('Invalid UTC timestamp in evidence');
+  }
+  return instant.toISOString();
+}
+const receipts=(await load('night.jsonl')).split('\n').slice(0,-1).map(line=>JSON.parse(line));
+assert.ok(receipts.length,'No completed batches');
 let current, longest=0, total=0, previousEnd=0, maxGap=0, incomplete=0, sessions=0;
 for(const [index,r] of receipts.entries()){
   assert.equal(r.batchIndex,index,'Missing or duplicate batch');
@@ -22,8 +30,11 @@ for(const [index,r] of receipts.entries()){
   const ids=events.filter(e=>e.type==='case.completed').map(e=>e.caseId);
   assert.equal(ids.length,r.count);
   assert.equal(new Set(ids).size,r.count);
-  const start=Date.parse(events[0].timestamp),end=Date.parse(last.timestamp);
-  assert.ok(start<=end && end<=Date.parse(r.at));
+  const start=Date.parse(utc(events[0].timestamp)),end=Date.parse(utc(last.timestamp));
+  assert.equal(r.count,384);
+  assert.ok(Number.isSafeInteger(r.elapsedMs) && r.elapsedMs>0);
+  utc(r.sessionStart);
+  assert.ok(start<=end && end<=Date.parse(utc(r.at)));
   const gap=previousEnd?start-previousEnd:0;
   maxGap=Math.max(maxGap,gap);
   if (current?.session!==r.sessionStart || gap>60_000 || start<previousEnd ||
@@ -34,11 +45,11 @@ for(const [index,r] of receipts.entries()){
   current.active+=r.elapsedMs;
   longest=Math.max(longest,Math.min(current.active,end-current.start));
   previousEnd=end;
-  total+=r.count;
+  total+=ids.length;
   if(r.reviewRecord?.incomplete)incomplete++;
 }
 console.log(JSON.stringify({
-  from:receipts[0].sessionStart, through:receipts.at(-1).at, batches:receipts.length,
+  from:utc(receipts[0].sessionStart), through:utc(receipts.at(-1).at), batches:receipts.length,
   total,segments:sessions,longestMinutes:Math.floor(longest/60000),
   largestGapSeconds:Math.round(maxGap/1000),incompleteReviews:incomplete,
   durationEvidence:longest>=21600000?'six-hour span observed':'less than six continuous hours'

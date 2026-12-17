@@ -10,7 +10,7 @@ From the project root, with Node 24, dependencies and Chrome installed, run `nod
 
 1. Start the old and new builds on different ports using plain HTTP at `127.0.0.1`. Point both at the same isolated test records. Keep authentication, hosted assets and real customer data out of this test.
 2. Copy [the example journey](../examples/journey.mjs) and edit its path, selectors, save endpoint and reset logic. The sample expects an editor at `/editor`, a test-only reset endpoint at `POST /test/reset` and a write to `PATCH /draft`. You can reset a local database directly in your hook instead.
-3. Run the command using your own ports and journey file.
+3. Keep the trusted .mjs journey inside the checkout, outside generated folders. Choose a fresh directory under `runs/`. Symbolic links and traversal are rejected.
 
 ```sh
 node scripts/check.mjs \

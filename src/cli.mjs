@@ -1,11 +1,13 @@
 import { parseArgs } from 'node:util';
 import { mkdir, mkdtemp, rename, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { runDirectory } from './paths.mjs';
 import { pathToFileURL } from 'node:url';
 import { launchBrowser, runTrial } from './trial.mjs';
 import { shift } from './shift.mjs';
 import { reviewTeam } from './advisor.mjs';
+import { parsePolicy, serializePolicy } from './policy.mjs';
 import { renderReport } from './report.mjs';
 import { makePlan, parseId } from './plan.mjs';
 
@@ -15,7 +17,8 @@ const help = `Timebomb • Test the deployment between two clicks
   npm run replay -- editor-old-new-typed-1
   npm run bench -- --workers 3         compare one worker against three
 
-  --dir <folder>   Save or resume a matching run
+  --policy dual-preserve   Replay a fixture compatibility policy
+  --dir runs/<folder>   Save or resume a matching run
   --workers 1–6    Parallel browser trials (default 3)
   --review         Ask two Tirion agents to review the evidence
   --fail-on-loss   Exit 1 for a failed trial (invalid arguments or run error: 2)`;
@@ -48,7 +51,7 @@ export function parseCommand(args) {
     args, strict: true, allowPositionals: true, tokens: true,
     options: {
       seeds: { type: 'string' }, dir: { type: 'string' }, workers: { type: 'string' },
-      'fail-on-loss': { type: 'boolean' }, review: { type: 'boolean' },
+      'fail-on-loss': { type: 'boolean' }, review: { type: 'boolean' }, policy: { type: 'string' },
       help: { type: 'boolean', short: 'h' },
     },
   });
@@ -62,11 +65,17 @@ export function parseCommand(args) {
   if (values.seeds !== undefined && command !== 'run') throw new Error('--seeds requires run');
   if (values.dir !== undefined && !values.dir.trim()) throw new Error('Empty --dir');
   if (values.review && command === 'bench') throw new Error('Run --review outside bench');
+  if (values.policy !== undefined && (command !== 'replay' || values.review)) {
+    throw new Error('--policy requires replay without --review');
+  }
+  const policy = parsePolicy(values.policy);
   const seeds = count(values.seeds ?? '1', 10000, 'seeds');
+  const specs = getPlan(command, id, seeds);
+  if (policy) specs[0].policy = serializePolicy(policy);
   const concurrency = count(values.workers ?? '3', 6, 'workers');
-  const dir = resolve(values.dir ?? join('runs', command + '-' + Date.now() + '-' + process.pid));
+  const dir = runDirectory(values.dir ?? join('runs', command + '-' + Date.now() + '-' + process.pid));
   return { command, dir, concurrency, review: values.review, failOnLoss: values['fail-on-loss'],
-    specs: getPlan(command, id, seeds) };
+    specs, policy };
 }
 
 async function publish(dir, file, contents) {
@@ -87,18 +96,22 @@ async function measure(options, browser, runtime) {
   const { dir, specs, concurrency, review } = options;
   await mkdir(dir, { recursive: true });
   const agentReview = review ? runtime.reviewTeam(dir, process.env.TIRION_BIN || join(homedir(), '.local/bin/tirion')) : undefined;
+  const policy = options.policy;
   const started = performance.now();
   runtime.log('Run directory: ' + dir);
-  const results = await runtime.shift({ dir, specs, concurrency, browser, runTrial,
-    onProgress: progress(specs.length, runtime.log), agentReview });
+  const results = await runtime.shift({ dir, specs, concurrency, browser,
+    onProgress: progress(specs.length, runtime.log), agentReview, runTrial: (b, s, h) => runTrial(b, s, { ...h, policy }) });
   const durationMs = performance.now() - started;
   const meta = { durationMs, concurrency, browser: browser.version(), node: process.version, count: results.length };
   await publish(dir, 'results.json', JSON.stringify(results));
   await publish(dir, 'timing.json', JSON.stringify(meta));
-  await publish(dir, 'report.html', renderReport(results));
+  await publish(dir, 'report.html', renderReport(results, policy));
   const failed = results.filter(result => !result.ok);
   runtime.log(results.length + ' checked · ' + failed.length + ' failed · ' + durationMs.toFixed(0) + ' ms');
-  if (failed.length) runtime.log('Replay: npm run replay -- ' + failed[0].id);
+  if (failed.length) {
+    const p = policy ? ' --policy ' + serializePolicy(policy) : '';
+    runtime.log('Replay: npm run replay -- ' + failed[0].id + p);
+  }
   runtime.log(pathToFileURL(join(dir, 'report.html')).href);
   return { results, durationMs, failed: failed.length };
 }

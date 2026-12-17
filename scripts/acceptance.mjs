@@ -1,11 +1,11 @@
 // Independent checks on evidence from the built-in two-journey demonstration.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import {readRunDirectory,runFile} from '../src/paths.mjs'
 
-const directory = process.argv[2]
-if (!directory) throw Error('Pass a completed demo directory')
-const results = JSON.parse(readFileSync(join(directory, 'results.json'), 'utf8'))
+if (!process.argv[2]) throw Error('Pass a completed demo directory')
+const directory = readRunDirectory(process.argv[2])
+const results = JSON.parse(readFileSync(runFile(directory, 'results.json'), 'utf8'))
 const phases = ['old', 'prepare', 'activate', 'new']
 const byKey = new Map(results.map(r => [[r.kind, r.from, r.to].join('/'), r]))
 assert.equal(results.length, 32)

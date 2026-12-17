@@ -98,11 +98,7 @@ async function investigate(ctx) {
         reused++;
         continue;
       }
-      try {
-        return executeCase(ctx, spec).then(worker, error => { failure = error; });
-      } catch (error) {
-        failure = error;
-      }
+      return executeCase(ctx, spec).then(worker, error => { failure = error; });
     }
   }
   await Promise.all(Array.from({ length: Math.min(ctx.specs.length, ctx.concurrency) }, worker));

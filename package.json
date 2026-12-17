@@ -8,7 +8,11 @@
     "demo": "node src/cli.mjs demo",
     "replay": "node src/cli.mjs replay",
     "bench": "node src/cli.mjs bench",
-    "shift": "node src/cli.mjs run"
+    "shift": "node src/cli.mjs run",
+    "verify": "node scripts/verify.mjs",
+    "speed": "node scripts/speed.mjs",
+    "check": "node scripts/check.mjs",
+    "night": "node scripts/night.mjs"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

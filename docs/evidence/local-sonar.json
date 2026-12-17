@@ -1,0 +1,44 @@
+{
+  "analysis": "d6d23ec5-a2b2-49af-b761-743ad12b258d",
+  "gate": {
+    "status": "OK",
+    "conditions": [
+      {
+        "status": "OK",
+        "metricKey": "new_coverage",
+        "comparator": "LT",
+        "errorThreshold": "80",
+        "actualValue": "85.4"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_duplicated_lines_density",
+        "comparator": "GT",
+        "errorThreshold": "3",
+        "actualValue": "0.0"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_violations",
+        "comparator": "GT",
+        "errorThreshold": "0",
+        "actualValue": "0"
+      }
+    ],
+    "ignoredConditions": false,
+    "period": {
+      "mode": "PREVIOUS_VERSION",
+      "date": "2026-12-18T01:46:59+0530"
+    },
+    "caycStatus": "compliant"
+  },
+  "metrics": {
+    "bugs": "0",
+    "code_smells": "0",
+    "duplicated_lines_density": "0.0",
+    "ncloc": "1165",
+    "vulnerabilities": "0",
+    "security_hotspots": "0"
+  },
+  "issues": []
+}

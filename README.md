@@ -1,0 +1,84 @@
+# Timebomb
+
+**Your users keep typing during a deploy. Does Save still work?**
+
+Timebomb opens a real Chrome tab, edits a document, switches the server release between typing and saving, then checks the stored text in an independent browser context. It catches a deceptively clean failure. The server replied `200`, the button said **Saved**, and the document still contained yesterday's text.
+
+![A Timebomb report showing six false saves and the failing editor transition](docs/evidence/report.png)
+
+## Reproduce one in under a minute
+
+Install Node 24 and Google Chrome. To use an alternate Chromium executable, set `CHROME_PATH`. The fixture demo runs locally without API keys. Node may print an experimental warning for its built-in SQLite driver.
+
+```sh
+git clone https://github.com/Aniket-pd/timebomb.git
+cd timebomb
+npm ci
+npm run demo -- --dir runs/first
+npm run replay -- editor-old-new-typed-1
+```
+
+Open the printed `report.html` in any browser. Click a matrix cell for the write acknowledgement, independently read value, timeline and replay command. Each run also saves machine-readable evidence. Reusing a directory with the same plan resumes completed work. Use a fresh directory after changing code.
+
+**Want to test your own app?** [Connect two local releases](docs/adapter.md) using the [example Playwright journey](examples/journey.mjs). Supply the edit, save, read and reset hooks. Use a disposable shared database because this check resets the state before each case. The integration test spins up two independent HTTP builds with no external account required.
+
+```sh
+node --test test/external.test.mjs
+```
+
+## What the demo proves
+
+Two intentionally fragile fixtures make the failures repeatable. One renames an editor field from `body` to `content`. The other resets an omitted newsletter preference when an older tab submits a name edit. **Prepare** accepts both formats while sending the old one. **Activate** accepts both and sends the new one.
+
+| Measured run | Cases | Failures |
+|---|---:|---:|
+| [Baseline after typing](docs/evidence/before.html) | 32 | 6 |
+| [Same assertions with proposed compatibility policy](docs/evidence/after.html) | 32 | 0 |
+
+Download the HTML files to interact with them offline. [Comparison receipt](docs/evidence/comparison.json) · [Omega event log](docs/evidence/agent-review.jsonl) · [Crash drill](docs/evidence/crash.jsonl).
+
+These are fixture results. A deployment that pins every request to the original server may never expose a given pairing. A failing simulated pair is a reason to inspect your routing. We do not infer production incidence or a safe date to retire an old client.
+
+## Run the agents
+
+Install [Tirion](https://www.tirioncode.com/) and configure a model using `tirion auth login --setup`. Set `TIRION_BIN` if the binary is outside `~/.local/bin`. An optional `TIMEBOMB_MODEL` overrides the configured model. Model calls use your provider's quota.
+
+```sh
+npm run demo -- --dir runs/review --review
+npm run verify -- runs/review
+```
+
+1. **Investigate.** An [Omega](https://github.com/future-agi/omega) workflow schedules real browser trials on a bounded pool. Each trial has its own SQLite database. The writer and the independent reader use separate contexts.
+2. **Verify.** Omega checks case completeness and same-release controls. Two supervised Tirion sessions receive aggregate counts. An investigator proposes a small compatibility policy and an independent judge can decline to test it. Free-form agent text never becomes executable code.
+3. **Retry the same assertions.** The verify command accepts only allowlisted policy choices and checks the expected values against the originals. The policy acts on the bundled fixtures only. It does not modify your app, merge changes or deploy anything.
+
+The review step is opt-in. Keep source data private. Custom hooks execute as trusted local Node code. Review their reset and network behavior before running them.
+
+## Run and measure
+
+| Command | Use |
+|---|---|
+| `npm run shift -- --dir runs/full --seeds 4` | Vary text input and switch before navigation, mid-edit and after save. |
+| `npm run demo -- --fail-on-loss` | Return a failing status for any lost edit. The supplied demo is deliberately red. |
+| `npm run bench` | Compare pooled serial and parallel execution with outcome checks. |
+| `npm run speed` | Compare fresh contexts with one worker against pooled contexts with three. Includes process startup and checks all 32 outcomes. |
+| `npm test` | Run the browser, recovery, CLI, report and adapter tests. |
+
+One Node 24.8 / Chrome 159 run measured **11.58 seconds vs 6.70 seconds** end to end on 32 cases. Hardware, Chrome startup and background work affect throughput. The comparison changes both parallelism and context reuse.
+
+## Overnight operation
+
+```sh
+npm run night -- runs/overnight --review
+```
+
+The night driver tests four new input seeds per Omega batch. It varies combining marks, Unicode scripts, markup, text lengths and line breaks. It stops after 6.05 active hours, 10,000 seeds or a low-space interruption. A clock target is not a guarantee of six uninterrupted hours. Keep the machine awake and verify the timestamped evidence. The optional investigator and judge run at the start and approximately every two active hours. If a model call fails, its report is marked incomplete and the independent browser sweep continues.
+
+Open `latest.html` for the last complete batch. `latest.json` has cumulative counts. `night.jsonl` tracks session starts, durations, evidence digests and proposal outcomes. Every batch has an independent `audit.jsonl` and per-trial evidence. Repeating the command resumes the same directory. An interrupted run must be identified as such. [How to reproduce crash recovery](docs/recovery.md).
+
+## Build and quality
+
+Created for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Tirion was the primary coding agent. It authored the initial modules and tests, generated revisions and applied SonarQube fixes. Codex coordinated the builds and independent reviews, edited integration code, improved performance, wrote tests and verified results. Gemini models powered Tirion sessions. The local SonarQube Community Build scan covers `src/` and `test/`. The competition requires a separate SonarQube Cloud check on main.
+
+MIT licensed. Issues with a minimal failing journey are welcome.
+

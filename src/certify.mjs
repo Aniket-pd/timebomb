@@ -51,6 +51,7 @@ async function checkRun(dir, reviewed) {
 export async function inspect(dir, baseline) {
   const before = await checkRun(dir, true);
   const proposal = await read(dir,'proposal.json');
+  assert.equal(proposal.accepted, true, 'Tirion withheld this proposal. No candidate will run. See proposal.json and reports/.');
   const policy = validatePatch(JSON.stringify(proposal.patch));
   assert.deepEqual(proposal,{accepted:true,decision:'TEST',failures:6,patch:policy});
   await verifyRoles(dir, proposal);

@@ -104,6 +104,9 @@ test('missing, stale, reused and mismatched gates never certify', async t=>{
 
 test('reject missing or inconsistent Omega evidence and Tirion decisions', async t=>{
   await assert.rejects(run(t,{judge:{text:'REJECT'}}));
+  await assert.rejects(run(t,{judge:{text:'REJECT'},tamper:dir=>{
+    save(dir,'proposal.json',{patch:policy,accepted:false,decision:'REJECT',failures:6});
+  }}), /Tirion withheld/);
   await assert.rejects(run(t,{judge:{session:'unit-a'}}));
   await assert.rejects(run(t,{tamper:dir=>rmSync(join(dir,'checkpoint.json'))}), /ENOENT/);
   await assert.rejects(run(t,{tamper:dir=>save(dir,'agent-review.json',{})}));

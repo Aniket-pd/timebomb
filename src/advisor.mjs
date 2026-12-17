@@ -19,12 +19,14 @@ export async function advise({ dir, results, tirion, role, hypothesis = '' }) {
   if (!['investigator','judge'].includes(role)) throw new Error('Unknown role');
   const assignment = role === 'investigator'
     ? 'Choose a candidate JSON compatibility patch. Options: editor=dual or single, profile=preserve or reset. Respond only with JSON containing those two keys, no code fences.'
-    : 'Inspect the proposed patch. Decide whether it is suitable to TEST. Respond only with the word TEST or REJECT.';
+    : 'Inspect the proposed patch against both requirements. TEST means it can address both failures and should be tested in disposable local fixtures. REJECT means it cannot address both or changes user consent. This decision never authorizes merge or deployment. Return exactly TEST or REJECT.';
   const prompt = [
     'No tools. Local release test. Old editor sends body, new editor sends content. Dual accepts both. Old profile omits the newsletter field. Reset changes opt-in and preserve leaves the preference untouched.',
     'Success requires two invariants. Every editor tab must retain its typed text after either upgrade or rollback. A name-only profile edit must leave the stored newsletter opt-out unchanged. Reject any proposal that breaks either invariant.',
-    assignment, 'Playwright observed counts grouped by tab release and server release:',
-    JSON.stringify(summarize(results)), hypothesis ? 'Proposed changes: '+hypothesis : ''
+    'Playwright observed counts BEFORE the patch, grouped by tab release and server release:',
+    JSON.stringify(summarize(results)),
+    hypothesis ? 'Proposed changes for ALL server versions (not yet tested): '+hypothesis : '',
+    assignment
   ].join('\n');
   const hash = createHash('sha256').update(prompt).digest('hex').slice(0, 16);
   const reportDir = path.resolve(dir, 'reports');

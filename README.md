@@ -34,10 +34,10 @@ Two intentionally fragile fixtures make the failures repeatable. One renames an 
 
 | Measured run | Cases | Failures |
 |---|---:|---:|
-| [Baseline after typing](docs/evidence/before.html) | 32 | 6 |
-| [Same assertions with proposed compatibility policy](docs/evidence/after.html) | 32 | 0 |
+| Baseline after typing | 32 | 6 |
+| Same assertions with proposed compatibility policy | 32 | 0 |
 
-Download the HTML files to interact with them offline. [Comparison receipt](docs/evidence/comparison.json) · [Omega event log](docs/evidence/agent-review.jsonl) · [Crash drill](docs/evidence/crash.jsonl).
+Download the [offline comparison](docs/evidence/comparison.html) and switch between **Before** and **After**. Select a repaired pair to copy both replay commands. [Comparison receipt](docs/evidence/comparison.json) · [Omega event log](docs/evidence/agent-review.jsonl) · [Crash drill](docs/evidence/crash.jsonl).
 
 These are fixture results. A deployment that pins every request to the original server may never expose a given pairing. A failing simulated pair is a reason to inspect your routing. We do not infer production incidence or a safe date to retire an old client.
 
@@ -83,6 +83,8 @@ Use `npm run audit -- runs/overnight` to cross-check completed receipts, digests
 ## Verify the Cloud gate
 
 See [Timebomb on SonarQube Cloud](https://sonarcloud.io/dashboard?id=Aniket-pd_timebomb). Run `npm run gate` from a checkout of public main. Set `SONAR_PROJECT_KEY` if your Cloud key differs from `Aniket-pd_timebomb`. The Omega task looks up the latest main analysis and queries the gate by analysis ID only if the Git revision exactly matches HEAD. An older green build, missing credentials, absent revision or unavailable service gives a nonzero exit. Each call prints a fresh directory containing the Omega journal and `receipt.json`. No automatic merge is performed.
+
+For a single end-to-end check, run [`npm run certify`](docs/certify.md) in a clean checkout of the revision on main. It requires a configured Tirion provider and makes two model calls. Omega checks the Cloud gate before the baseline and again after the candidate replay. Certification verifies a fixture policy against a checked source revision. It grants no permission to merge or deploy.
 
 ## Build and quality
 

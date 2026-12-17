@@ -41,9 +41,18 @@ function summarize(results, baseline) {
     row.appendChild(th);
   }
 
-function init() {
+function init(timer) {
+  clearTimeout(timer);
   const get = id => document.getElementById(id);
-  const results = JSON.parse(get('report-data').textContent);
+  const data = JSON.parse(get('report-data').textContent);
+  const version = get('version');
+  const original = version && window.location.hash === '#before';
+  const results = original ? data.baseline : data.candidate;
+  if (version) {
+    version.value = original ? 'before' : 'after';
+    version.onchange = () => { window.location.hash = version.value; };
+    window.onhashchange = () => init(timer);
+  }
   const {groups, total, failures, errors} = results;
   const matrix = get('matrix');
   const checkedCount = get('checked-count');
@@ -74,7 +83,6 @@ function init() {
   set('summary', counts(total, failures, errors) + warning);
   if (total > groups.length) set('coverage', 'One example per outcome and release pair for each journey and deployment point.');
   let current;
-  let timer;
 
   function options(control, values, selected) {
     control.replaceChildren(...[...new Set(values)].map(value => new Option(label(value), value)));
@@ -217,7 +225,11 @@ function init() {
 
 export function renderReport(results, policy, baseline = []) {
   const policyStr = serializePolicy(policy);
-  const safeData = JSON.stringify({ ...summarize(results, baseline), policy: policyStr }).replaceAll('<', String.raw`\u003c`);
+  const data = {
+    candidate: { ...summarize(results, baseline), policy: policyStr },
+    baseline: baseline.length ? summarize(baseline, []) : undefined
+  };
+  const safeData = JSON.stringify(data).replaceAll('<', String.raw`\u003c`);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -245,6 +257,7 @@ export function renderReport(results, policy, baseline = []) {
   .lost{color:var(--burn)}.kept{color:var(--green)}
   .console{background:#fffefa;border:1px solid #c8d0c6;border-radius:14px;box-shadow:0 6px 24px #17292408}
   .filters{padding:14px 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:24px}
+  #version{max-width:100%;margin-top:8px}
   .filters label{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px}
   select{padding:8px 10px;border-radius:6px;border:1px solid #c7cfc4;background:#fffefa}
   .split{display:grid;grid-template-columns:1fr 1fr}
@@ -308,7 +321,10 @@ export function renderReport(results, policy, baseline = []) {
   <div class="intro">
     <h1>The tab that stayed open.</h1>
     <p id="summary"></p>
-${policyStr ? `    <p class="label">Candidate policy · ${policyStr}</p>` : ''}
+${baseline.length ? `    <label>Compare runs <select id="version">
+      <option value="before">Before · original behavior</option>
+      <option value="after">After · ${policyStr}</option>
+    </select></label>` : policyStr && `    <p class="label">Candidate policy · ${policyStr}</p>`}
   </div>
   <div class="console" id="console" hidden>
     <div class="controls filters">

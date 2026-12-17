@@ -72,5 +72,12 @@ test('verified candidate selects a repaired pair and reproduces both outcomes', 
   const command = 'npm run replay -- ' + repaired.id;
   assert.equal(await page.textContent('#command'), command+'\n'+command+' --policy dual-preserve');
   assert.ok(await page.isVisible('#comparison-note'));
+  await page.selectOption('#version','before');
+  await page.waitForFunction(() => document.querySelector('#summary').textContent.includes('1 failed'));
+  assert.equal(await page.textContent('#command'), command);
+  assert.equal(await page.isVisible('#comparison-note'), false);
+  await page.selectOption('#version','after');
+  await page.waitForFunction(() => document.querySelector('#summary').textContent.includes('0 failed'));
+  assert.ok(await page.isVisible('#comparison-note'));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 });

@@ -4,6 +4,8 @@
 
 Timebomb opens a real Chrome tab, edits a document, switches the server release between typing and saving, then checks the stored text in an independent browser context. It catches a deceptively clean failure. The server replied `200`, the button said **Saved**, and the document still contained yesterday's text.
 
+[Watch the 2m 09s demo](https://raw.githubusercontent.com/Aniket-pd/timebomb/main/docs/evidence/night-shift.mp4) · [Download the morning report](https://raw.githubusercontent.com/Aniket-pd/timebomb/main/docs/evidence/morning.html) · [Cloud quality gate](https://sonarcloud.io/dashboard?id=Aniket-pd_timebomb)
+
 ![A Timebomb report showing six false saves and the failing editor transition](docs/evidence/report.png)
 
 ## Reproduce one in under a minute
@@ -69,6 +71,16 @@ The review step is opt-in. Keep source data private. Custom hooks execute as tru
 
 One Node 24.8 / Chrome 159 run measured **11.58 seconds vs 6.70 seconds** end to end on 32 cases. Hardware, Chrome startup and background work affect throughput. The comparison changes both parallelism and context reuse.
 
+## What happened overnight
+
+The [overnight worker](https://github.com/Aniket-pd/timebomb/tree/6f521ed) ran from 01:57:42 to 08:01:01 IST on 18 December 2026. The [audit](docs/evidence/overnight.json) found one continuous session spanning 6 hours and 3 minutes. The [timestamped log](docs/evidence/night.jsonl) contains one receipt per batch. Full case files stay local.
+
+- **306,816 baseline checks** covered 3,196 input seeds across 799 batches. All 76,704 same-release controls passed.
+- **19,176 lost edits** reproduced six failing transitions in deliberately incompatible fixtures. Many inputs reproduce the same bug.
+- **Four batches received agent reviews** at the start and around hours two, four and six. Each independent 384-case replay went from 24 failures to zero. The candidate was tested on those four batches only.
+
+The [morning report](docs/evidence/morning.html) shows the affected transitions and replay commands. The separate [crash drill](docs/recovery.md) interrupted a different process. A later [fixture certification](docs/evidence/certified.json) pins two successful Cloud observations to [revision 32048cf](https://github.com/Aniket-pd/timebomb/tree/32048cf), including the proposal and the measured comparison. [Two unsuccessful attempts](docs/certify.md) illustrate where review can stop.
+
 ## Overnight operation
 
 ```sh
@@ -89,7 +101,7 @@ For a single end-to-end check, run [`npm run certify`](docs/certify.md) in a cle
 
 ## Build and quality
 
-Created for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Tirion was the primary coding agent. It authored the initial modules and tests, generated revisions and applied SonarQube fixes. Codex coordinated the builds and independent reviews, edited integration code, improved performance, wrote tests and verified results. Gemini models powered Tirion sessions. The local SonarQube Community Build scan covers `src/` and `test/`. SonarQube Cloud automatically analyzes pushes to main. The default quality gate is unchanged.
+Created for [WeMakeDevs Night Shift](https://www.wemakedevs.org/hackathons/nightshift). Tirion was the primary coding agent. It authored the initial modules and tests, generated revisions and applied SonarQube fixes. Codex coordinated the builds and independent reviews, edited integration code, improved performance, wrote tests and verified results. Gemini models powered Tirion sessions. The captioned demo combines actual Tirion exports, browser reports and terminal recordings from asciinema, rendered with xterm, Canvas and FFmpeg. Long terminal pauses are shortened. The local SonarQube Community Build scan covers `src/` and `test/`. SonarQube Cloud automatically analyzes pushes to main. The default quality gate is unchanged.
 
 MIT licensed. Issues with a minimal failing journey are welcome.
 

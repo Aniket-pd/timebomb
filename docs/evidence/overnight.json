@@ -1,0 +1,24 @@
+{
+  "workerRevision": "6f521ed2449d0f4c88139fe36eb98017461ddfc7",
+  "audit": {
+    "from": "2026-12-17T20:27:42.626Z",
+    "through": "2026-12-18T02:31:01.870Z",
+    "batches": 799,
+    "total": 306816,
+    "segments": 1,
+    "longestMinutes": 363,
+    "largestGapSeconds": 3,
+    "incompleteReviews": 0,
+    "durationEvidence": "six-hour span observed"
+  },
+  "counters": {
+    "batchIndex": 799,
+    "activeMs": 21798065,
+    "cases": 306816,
+    "regressions": 19176,
+    "failedControls": 0,
+    "inconclusive": 0,
+    "lastReview": 3
+  },
+  "sha256": "45a09eb72af344bbce4fc9ec7ce00cda9ae893a7576f68fcffa92c0ab8db3fdc"
+}

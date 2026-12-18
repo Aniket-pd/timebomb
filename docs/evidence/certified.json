@@ -1,0 +1,136 @@
+{
+  "gates": [
+    {
+      "project": "Aniket-pd_timebomb",
+      "sha": "32048cfdbd2e70e9a2ff4079d7cec5de470a577b",
+      "analysisId": "ae828804-e17e-472a-bc2a-fe4222d65a7f",
+      "status": "OK",
+      "passed": true,
+      "conditions": [
+        {
+          "status": "OK",
+          "metricKey": "new_reliability_rating",
+          "comparator": "GT",
+          "periodIndex": 1,
+          "errorThreshold": "1",
+          "actualValue": "1"
+        },
+        {
+          "status": "OK",
+          "metricKey": "new_security_rating",
+          "comparator": "GT",
+          "periodIndex": 1,
+          "errorThreshold": "1",
+          "actualValue": "1"
+        },
+        {
+          "status": "OK",
+          "metricKey": "new_maintainability_rating",
+          "comparator": "GT",
+          "periodIndex": 1,
+          "errorThreshold": "1",
+          "actualValue": "1"
+        },
+        {
+          "status": "OK",
+          "metricKey": "new_duplicated_lines_density",
+          "comparator": "GT",
+          "periodIndex": 1,
+          "errorThreshold": "3",
+          "actualValue": "1.1"
+        },
+        {
+          "status": "OK",
+          "metricKey": "new_security_hotspots_reviewed",
+          "comparator": "LT",
+          "periodIndex": 1,
+          "errorThreshold": "100",
+          "actualValue": "100.0"
+        }
+      ],
+      "observedAt": "2026-12-17T21:03:47.691Z",
+      "branch": "main",
+      "workflow": "workflow_run_5c1d5ef0-5fb2-4c5e-ac4f-b58b0f8e364a"
+    },
+    {
+      "project": "Aniket-pd_timebomb",
+      "sha": "32048cfdbd2e70e9a2ff4079d7cec5de470a577b",
+      "analysisId": "ae828804-e17e-472a-bc2a-fe4222d65a7f",
+      "status": "OK",
+      "passed": true,
+      "conditions": [
+        {
+          "status": "OK",
+          "metricKey": "new_reliability_rating",
+          "comparator": "GT",
+          "periodIndex": 1,
+          "errorThreshold": "1",
+          "actualValue": "1"
+        },
+        {
+          "status": "OK",
+          "metricKey": "new_security_rating",
+          "comparator": "GT",
+          "periodIndex": 1,
+          "errorThreshold": "1",
+          "actualValue": "1"
+        },
+        {
+          "status": "OK",
+          "metricKey": "new_maintainability_rating",
+          "comparator": "GT",
+          "periodIndex": 1,
+          "errorThreshold": "1",
+          "actualValue": "1"
+        },
+        {
+          "status": "OK",
+          "metricKey": "new_duplicated_lines_density",
+          "comparator": "GT",
+          "periodIndex": 1,
+          "errorThreshold": "3",
+          "actualValue": "1.1"
+        },
+        {
+          "status": "OK",
+          "metricKey": "new_security_hotspots_reviewed",
+          "comparator": "LT",
+          "periodIndex": 1,
+          "errorThreshold": "100",
+          "actualValue": "100.0"
+        }
+      ],
+      "observedAt": "2026-12-17T21:04:24.901Z",
+      "branch": "main",
+      "workflow": "workflow_run_250848d9-2bb8-4d08-8704-d50ada064a73"
+    }
+  ],
+  "baseline": {
+    "count": 32,
+    "kept": 26,
+    "failedControls": 0,
+    "regressions": 6,
+    "inconclusive": 0,
+    "digest": "95203220b41720971c6093cafcb817aab4d8f242b96ea9566adefd1cbca8de47"
+  },
+  "proposal": {
+    "patch": {
+      "editor": "dual",
+      "profile": "preserve"
+    },
+    "accepted": true,
+    "decision": "TEST",
+    "failures": 6
+  },
+  "candidate": {
+    "policy": {
+      "editor": "dual",
+      "profile": "preserve"
+    },
+    "fingerprint": "cfa05245d6a2bc5c57248ab2b67d6b9f26040feb8d2def82f3759568fa66fed7",
+    "cases": 32,
+    "before": 6,
+    "after": 0,
+    "autoMerged": false
+  }
+}

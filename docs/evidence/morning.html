@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIMEBOMB Morning Brief</title>
+<style>
+  *{box-sizing:border-box}
+  :root{--bg:#f9f7ef;--ink:#172f29;--accent:#a53012;--ok:#285944;--rule:#b5bdaf}
+  body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui;margin:0 auto;padding:28px clamp(16px,4vw,60px);max-width:1210px}
+  .masthead,.title,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .masthead{border-bottom:2px solid var(--ink);padding-bottom:13px}
+  h1,.tag,code,footer{font:13px/1.55 ui-monospace,monospace}
+  h1{margin:0;font-size:17px;letter-spacing:.05em;font-weight:bold;display:flex;align-items:center;gap:8px}
+  .tag{color:#49625a}h2,h3,.outcome{font:normal 32px/1.1 Georgia,serif;letter-spacing:-.035em}
+  h2{font-size:clamp(36px,4.8vw,64px);max-width:14em;margin:8px 0 18px}
+  h3{margin:0;font-size:28px}p{margin:8px 0}
+  .lead{display:grid;grid-template-columns:1.55fr 1fr;gap:30px;padding:30px 0;align-items:center}
+  .count{font-weight:650;color:var(--accent)}.paper{padding:22px;background:#e4ede1;border-left:4px solid var(--ok)}
+  .paper h3{font:700 15px system-ui;margin:0 0 10px}.paper p{font-size:15px;margin-bottom:0}.outcome{display:block;color:var(--ok);margin:6px 0}
+  details{padding-top:12px}summary{cursor:pointer;color:var(--ok);font-weight:650}
+  .title,footer{border-top:1px solid var(--ink);padding-top:18px}nav{gap:5px}
+  button{font:600 13px system-ui;background:transparent;color:inherit;border:1px solid var(--rule);border-radius:5px;padding:6px 10px;cursor:pointer}
+  button[aria-pressed=true],button:hover{background:var(--ink);color:var(--bg)}
+  table{width:100%;border-collapse:collapse;margin:18px 0 10px;font-size:15px}
+  td,th{padding:10px 6px;border-bottom:1px solid var(--rule);text-align:left}
+  th{font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:#425d54}
+  .numeric{text-align:right;padding-right:20px;font-variant-numeric:tabular-nums}
+  td:last-child{text-align:right}th:last-child{text-align:right}
+  code{margin-right:6px;overflow-wrap:anywhere;user-select:all}
+  footer{margin-top:26px;font-size:12px;align-items:start}footer span{flex:1;min-width:min(280px,100%)}
+  @media(max-width:920px){.lead{grid-template-columns:1fr;gap:16px}thead{display:none}table,tbody{display:block}tr:not([hidden]){display:grid;grid-template-columns:1fr 1.4fr;gap:4px;border-bottom:1px solid var(--rule);padding:12px 0}td,td:last-child{text-align:left;border:none;padding:0}td:last-child{grid-column:1/-1}.numeric{text-align:left;padding:0}.numeric:after{content:" failures"}}
+  @media print{button,nav{display:none}tr[hidden]{display:table-row}body{padding:0}tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="masthead"><h1><svg width="23" height="25" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="15" r="9.5"/><path d="M8 2h8m-4 0v4M19 8l3-3"/><path stroke="#a53012" d="M12 15l4-5"/></svg>TIMEBOMB</h1><span class="tag">Morning report · Through 2026-12-18 02:31:01 UTC</span></header>
+<main>
+  <section class="lead">
+    <div><span class="tag">799 batches × 384 trials · 3,196 seeds · 6h 3m 18s active</span>
+    <h2>Hold for review. Drafts and profiles changed.</h2>
+    <p><strong class="count">19,176 regression observations</strong> across 306,816 baseline trials. 287,640 preserved the expected result.</p>
+    <p>76,704 of 76,704 same-release controls passed. 0 cross-release failures were inconclusive.</p></div>
+    <aside class="paper"><h3>Tirion investigator → Judge → Recheck</h3>
+    <div class="tag">Batch #793 · 2026-12-18 02:29:01 UTC</div><strong class="outcome">24 → 0 failures</strong>
+  <p>Accept both draft fields and preserve omitted preferences. The Tirion judge voted <b>TEST</b>. Omega reran the same 384 trials with this policy. No new failures.</p><details><summary>Earlier reviews (3)</summary><div class="tag">Batch #0 · 2026-12-17 20:28:42 UTC</div><strong class="outcome">24 → 0 failures</strong>
+  <p>Accept both draft fields and preserve omitted preferences. The Tirion judge voted <b>TEST</b>. Omega reran the same 384 trials with this policy. No new failures.</p><div class="tag">Batch #237 · 2026-12-17 22:28:43 UTC</div><strong class="outcome">24 → 0 failures</strong>
+  <p>Accept both draft fields and preserve omitted preferences. The Tirion judge voted <b>TEST</b>. Omega reran the same 384 trials with this policy. No new failures.</p><div class="tag">Batch #505 · 2026-12-18 00:28:58 UTC</div><strong class="outcome">24 → 0 failures</strong>
+  <p>Accept both draft fields and preserve omitted preferences. The Tirion judge voted <b>TEST</b>. Omega reran the same 384 trials with this policy. No new failures.</p></details>
+    <p>Results apply to each reviewed batch only. A test vote does not approve a merge.</p></aside>
+  </section>
+  <section>
+    <div class="title"><h3>6 distinct failing transitions</h3>
+    <nav aria-label="Filter journeys"><button data-filter="all" aria-pressed="true">All</button><button data-filter="editor" aria-pressed="false">Editor</button><button data-filter="profile" aria-pressed="false">Profile</button></nav></div>
+    <p>Each row groups repeat observations across seeds. Replay one observed failure from the project root.</p>
+    <table>
+      <thead><tr><th>Journey</th><th>Tab → server</th><th>Deploy</th><th class="numeric">Failures</th><th>Reproduce</th></tr></thead>
+      <tbody><tr data-kind="editor"><td>Editor</td><td>activate → old</td><td>Mid-edit</td>
+  <td class="numeric">3,196</td><td><code>npm run replay -- editor-activate-old-typed-1</code> <button type="button" data-copy aria-label="Copy replay command for editor-activate-old-typed-1">Copy</button></td></tr><tr data-kind="editor"><td>Editor</td><td>new → old</td><td>Mid-edit</td>
+  <td class="numeric">3,196</td><td><code>npm run replay -- editor-new-old-typed-1</code> <button type="button" data-copy aria-label="Copy replay command for editor-new-old-typed-1">Copy</button></td></tr><tr data-kind="editor"><td>Editor</td><td>old → new</td><td>Mid-edit</td>
+  <td class="numeric">3,196</td><td><code>npm run replay -- editor-old-new-typed-1</code> <button type="button" data-copy aria-label="Copy replay command for editor-old-new-typed-1">Copy</button></td></tr><tr data-kind="editor"><td>Editor</td><td>prepare → new</td><td>Mid-edit</td>
+  <td class="numeric">3,196</td><td><code>npm run replay -- editor-prepare-new-typed-1</code> <button type="button" data-copy aria-label="Copy replay command for editor-prepare-new-typed-1">Copy</button></td></tr><tr data-kind="profile"><td>Profile</td><td>old → new</td><td>Mid-edit</td>
+  <td class="numeric">3,196</td><td><code>npm run replay -- profile-old-new-typed-1</code> <button type="button" data-copy aria-label="Copy replay command for profile-old-new-typed-1">Copy</button></td></tr><tr data-kind="profile"><td>Profile</td><td>prepare → new</td><td>Mid-edit</td>
+  <td class="numeric">3,196</td><td><code>npm run replay -- profile-prepare-new-typed-1</code> <button type="button" data-copy aria-label="Copy replay command for profile-prepare-new-typed-1">Copy</button></td></tr></tbody>
+    </table>
+    <div id="notice" class="tag" role="status"></div>
+  </section>
+  <footer><span>Started 2026-12-17 20:27:42 UTC<br>1 worker session · 4 review attempts<br>Active time sums completed batch durations, including review.</span>
+    <span>Two synthetic fixtures × four tab builds × four server builds × three switch points per seed. A regression requires both matching controls to pass. This snapshot does not verify production behavior, uninterrupted uptime or a SonarQube gate.</span>
+  </footer>
+</main>
+<script>
+const notice=document.getElementById('notice');
+const filters=document.querySelectorAll('[data-filter]');
+for(const button of filters) button.onclick=()=>{
+  for(const item of filters) item.setAttribute('aria-pressed',String(button===item));
+  for(const row of document.querySelectorAll('[data-kind]')) row.hidden=button.dataset.filter!=='all' && button.dataset.filter!==row.dataset.kind;
+  notice.textContent=document.querySelector('tr[data-kind]:not([hidden])')?'':'No regressions for this filter.';
+};
+for(const button of document.querySelectorAll('[data-copy]')) button.onclick=async()=>{
+  const code=button.previousElementSibling;
+  try{await navigator.clipboard.writeText(code.textContent);notice.textContent='Copied '+code.textContent}
+  catch{window.getSelection().selectAllChildren(code);notice.textContent='Command selected. Use your system copy shortcut.'}
+};
+</script>
+</body>
+</html>

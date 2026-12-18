@@ -27,20 +27,20 @@ The wait command should report that the child was killed. Use the same directory
 
 ## What resumed
 
-On December 18, 2026 (IST), a separate drill used the real Chrome editor fixture with all 16 typed transitions at seed 1, one worker and no model review. The supervising process sent SIGKILL to the Node worker as the third case started. A new process launched Chrome and continued the same directory.
+On December 18, 2026 (IST), a separate drill used the Chrome editor and profile fixtures with all 32 mid-edit transitions at seed 1, one worker and no model review. The supervising process sent SIGKILL to the Node worker as the fourth case started. A new process launched Chrome and continued the same directory.
 
 | Observed evidence | Result |
 | --- | --- |
-| Shift ID | `ab808480-aebc-47bf-b05d-5dbcbc1c2b9d` |
-| First Omega workflow | `workflow_run_1324bf75-be22-4101-b7ba-69af5b852110` |
-| Resumed Omega workflow | `workflow_run_5000fa4c-314e-49d8-90b3-88672a003d93` |
-| Started / completed | 17 / 16 |
-| Previously completed cases reused | 2 |
-| Interrupted case restarted from its seed | `editor-old-activate-typed-1` |
-| Independently read drafts | 12 kept, 4 changed despite HTTP 200 |
+| Shift ID | `f8593b51-c150-4de9-b0de-d346e38e500f` |
+| First Omega workflow | `workflow_run_12e7dd0d-f148-4905-827d-fe37814b44b1` |
+| Resumed Omega workflow | `workflow_run_18222242-309e-4838-a2db-580fd7161d20` |
+| Started / completed | 33 / 32 |
+| Previously completed cases reused | 3 |
+| Interrupted case restarted from its seed | `editor-old-new-typed-1` |
+| Independent reads | 26 kept, 6 changed despite HTTP 200 |
 | Same-release controls | All passed |
 
-The CLI demo includes both editor and profile journeys, so its total will differ from the editor-only drill. For an automated test independent of browser installation, run `node --test test/shift.test.mjs`. Its child process uses a small file round trip and an actual SIGKILL to test the same Omega runner.
+The [recorded event log](evidence/crash.jsonl) contains one extra start for the interrupted case. For an automated test independent of browser installation, run `node --test test/shift.test.mjs`. Its child process uses a small file round trip and an actual SIGKILL to test the same Omega runner.
 
 ## Where the evidence lives
 
